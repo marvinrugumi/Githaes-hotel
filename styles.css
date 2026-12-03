@@ -107,7 +107,7 @@ main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
 /* Hotel Cards */
 .hotel-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: 1.5rem;
 }
 .hotel-card {
@@ -127,7 +127,7 @@ main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
 .hotel-body h3 { font-size: 1.2rem; margin-bottom: 0.4rem; }
 .hotel-desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
 
-/* Room List & Amenity Tags */
+/* Room List & Dual Currency Price */
 .room-list { margin-top: auto; border-top: 1px solid var(--border); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
 .room-item {
   display: flex;
@@ -150,11 +150,13 @@ main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
   padding: 0.15rem 0.45rem;
   border-radius: 4px;
 }
-.room-price { text-align: right; flex-shrink: 0; }
-.room-price span { display: block; font-weight: 700; color: var(--primary); }
-.btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; height: auto; margin-top: 0.3rem; }
+.room-price { text-align: right; flex-shrink: 0; min-width: 105px; }
+.price-ksh { display: block; font-weight: 700; color: var(--primary); font-size: 0.92rem; }
+.price-usd { display: block; font-weight: 600; color: var(--text); font-size: 0.8rem; }
+.price-rate { display: block; color: var(--muted); font-size: 0.72rem; margin-top: 0.1rem; }
+.btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; height: auto; margin-top: 0.35rem; }
 
-/* Modal */
+/* Modal & Payment Form */
 .modal-backdrop {
   position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
   display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50;
@@ -173,8 +175,23 @@ main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
 .close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
 .form-group { margin-bottom: 0.9rem; }
 .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
-.form-group input { width: 100%; padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; }
-.summary-box { background: #f1f5f9; padding: 0.9rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  font-size: 0.95rem;
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.payment-section {
+  border-top: 1px solid var(--border);
+  padding-top: 0.9rem;
+  margin-top: 0.5rem;
+}
+.hint { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 0.3rem; }
+.hidden { display: none; }
+.summary-box { background: #f1f5f9; padding: 0.9rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; line-height: 1.6; }
 
 /* Bookings List */
 .booking-card {
@@ -186,6 +203,16 @@ main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+}
+.pay-badge {
+  display: inline-block;
+  background: #dcfce7;
+  color: var(--success);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  margin-top: 0.2rem;
 }
 .btn-danger { background: #fee2e2; color: var(--danger); border: none; padding: 0.4rem 0.75rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
 .empty-state { text-align: center; padding: 2rem; color: var(--muted); grid-column: 1 / -1; }

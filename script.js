@@ -1,6 +1,20 @@
+// Currency Conversion Rate (1 USD = 130 KES)
+const USD_TO_KES = 130;
+
 // State Management
 let bookings = JSON.parse(localStorage.getItem("staybook_bookings") || "[]");
 let pendingBooking = null;
+
+// Dual Currency Formatter
+function formatDualCurrency(usdAmount) {
+  const kshAmount = Math.round(usdAmount * USD_TO_KES).toLocaleString();
+  const usdFormatted = usdAmount.toLocaleString();
+  return {
+    ksh: `KES ${kshAmount}`,
+    usd: `$${usdFormatted}`,
+    combined: `KES ${kshAmount} ($${usdFormatted})`
+  };
+}
 
 // Initialize Dates & Cities
 function init() {
@@ -47,7 +61,7 @@ function getNights(checkIn, checkOut) {
   return Math.max(0, Math.round(diff));
 }
 
-// Render Hotel Cards with Filtering & Sorting
+// Render Hotel Cards with Dual Pricing
 function renderHotels() {
   const city = document.getElementById("cityFilter").value;
   const checkIn = document.getElementById("checkInInput").value;
@@ -99,7 +113,8 @@ function renderHotels() {
   results.forEach(hotel => {
     const roomsHTML = hotel.availableRooms.map(room => {
       const left = getRoomsLeft(hotel.id, room, checkIn, checkOut);
-      const total = room.price * nights;
+      const totalPrice = formatDualCurrency(room.price * nights);
+      const nightlyPrice = formatDualCurrency(room.price);
       const tagsHTML = (room.amenities || [])
         .map(tag => `<span class="amenity-tag">${tag}</span>`)
         .join("");
@@ -113,8 +128,9 @@ function renderHotels() {
             <div class="amenity-tags">${tagsHTML}</div>
           </div>
           <div class="room-price">
-            <span>$${total}</span>
-            <small style="color:var(--muted)">$${room.price}/night</small><br/>
+            <span class="price-ksh">${totalPrice.ksh}</span>
+            <span class="price-usd">${totalPrice.usd}</span>
+            <small class="price-rate">${nightlyPrice.ksh} (${nightlyPrice.usd})/night</small>
             <button class="btn-primary btn-sm" onclick="startBooking('${hotel.id}', '${room.id}')">Book</button>
           </div>
         </div>
@@ -138,6 +154,33 @@ function renderHotels() {
   });
 }
 
+// Toggle Payment Method Fields
+function togglePaymentFields() {
+  const method = document.getElementById("paymentMethod").value;
+  const mpesaDiv = document.getElementById("mpesaFields");
+  const cardDiv = document.getElementById("cardFields");
+  const mpesaInput = document.getElementById("mpesaPhone");
+  const cardInput = document.getElementById("cardNumber");
+  const submitBtn = document.getElementById("paySubmitBtn");
+
+  mpesaDiv.classList.add("hidden");
+  cardDiv.classList.add("hidden");
+  mpesaInput.required = false;
+  cardInput.required = false;
+
+  if (method === "M-Pesa") {
+    mpesaDiv.classList.remove("hidden");
+    mpesaInput.required = true;
+    submitBtn.textContent = "Send M-Pesa Prompt & Confirm";
+  } else if (method === "Card") {
+    cardDiv.classList.remove("hidden");
+    cardInput.required = true;
+    submitBtn.textContent = "Pay with Card & Confirm";
+  } else {
+    submitBtn.textContent = "Confirm Reservation (Pay at Hotel)";
+  }
+}
+
 // Booking Flow
 function startBooking(hotelId, roomId) {
   const hotel = HOTELS.find(h => h.id === hotelId);
@@ -146,22 +189,38 @@ function startBooking(hotelId, roomId) {
   const checkOut = document.getElementById("checkOutInput").value;
   const guests = parseInt(document.getElementById("guestsInput").value, 10);
   const nights = getNights(checkIn, checkOut);
-  const total = room.price * nights;
+  const totalUsd = room.price * nights;
+  const totalFormatted = formatDualCurrency(totalUsd);
 
-  pendingBooking = { hotel, room, checkIn, checkOut, guests, nights, total };
+  pendingBooking = { hotel, room, checkIn, checkOut, guests, nights, totalUsd, totalFormatted };
 
   document.getElementById("bookingSummary").innerHTML = `
     <strong>${hotel.name} (${hotel.city})</strong><br/>
     Room: ${room.type} &bull; ${guests} Guest(s)<br/>
     Dates: ${checkIn} to ${checkOut} (${nights} nights)<br/>
-    <strong>Total: $${total}</strong>
+    <strong>Total: ${totalFormatted.combined}</strong>
   `;
+
+  document.getElementById("paymentMethod").value = "M-Pesa";
+  togglePaymentFields();
   document.getElementById("bookModal").classList.add("open");
 }
 
 function confirmBooking(e) {
   e.preventDefault();
   if (!pendingBooking) return;
+
+  const method = document.getElementById("paymentMethod").value;
+  let paymentDetail = method;
+
+  if (method === "M-Pesa") {
+    const phone = document.getElementById("mpesaPhone").value.trim();
+    paymentDetail = `M-Pesa (${phone})`;
+  } else if (method === "Card") {
+    const cardNum = document.getElementById("cardNumber").value.replace(/\s+/g, "");
+    const last4 = cardNum.slice(-4) || "XXXX";
+    paymentDetail = `Card ending in ${last4}`;
+  }
 
   const ref = "BK" + Math.random().toString(36).substring(2, 8).toUpperCase();
   bookings.push({
@@ -174,7 +233,8 @@ function confirmBooking(e) {
     checkIn: pendingBooking.checkIn,
     checkOut: pendingBooking.checkOut,
     guests: pendingBooking.guests,
-    total: pendingBooking.total,
+    totalUsd: pendingBooking.totalUsd,
+    paymentDetail,
     guestName: document.getElementById("guestName").value.trim(),
     guestEmail: document.getElementById("guestEmail").value.trim()
   });
@@ -184,7 +244,7 @@ function confirmBooking(e) {
   closeModal("bookModal");
   e.target.reset();
   renderHotels();
-  alert(`Booking confirmed! Reference: ${ref}`);
+  alert(`Booking confirmed!\nReference: ${ref}\nAmount: ${pendingBooking.totalFormatted.combined}\nPayment: ${paymentDetail}`);
 }
 
 // View & Cancel Bookings
@@ -193,16 +253,21 @@ function openBookingsModal() {
   if (bookings.length === 0) {
     list.innerHTML = `<div class="empty-state">You have no bookings yet.</div>`;
   } else {
-    list.innerHTML = bookings.map(b => `
-      <div class="booking-card">
-        <div>
-          <strong>${b.hotelName} (${b.city})</strong> — <code>${b.ref}</code><br/>
-          <small>${b.roomType} &bull; ${b.checkIn} to ${b.checkOut} &bull; $${b.total}</small><br/>
-          <small style="color:var(--muted)">Booked by ${b.guestName}</small>
+    list.innerHTML = bookings.map(b => {
+      const priceText = formatDualCurrency(b.totalUsd || b.total || 0).combined;
+      return `
+        <div class="booking-card">
+          <div>
+            <strong>${b.hotelName} (${b.city})</strong> — <code>${b.ref}</code><br/>
+            <small>${b.roomType} &bull; ${b.checkIn} to ${b.checkOut}</small><br/>
+            <small><strong>${priceText}</strong></small><br/>
+            <span class="pay-badge">${b.paymentDetail || "Confirmed"}</span>
+            <small style="color:var(--muted); display:block; margin-top:2px;">Booked by ${b.guestName}</small>
+          </div>
+          <button class="btn-danger" onclick="cancelBooking('${b.ref}')">Cancel</button>
         </div>
-        <button class="btn-danger" onclick="cancelBooking('${b.ref}')">Cancel</button>
-      </div>
-    `).join("");
+      `;
+    }).join("");
   }
   document.getElementById("myBookingsModal").classList.add("open");
 }
