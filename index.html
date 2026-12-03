@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StayBook — Hotel Reservations</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <header>
+    <h1>StayBook</h1>
+    <button class="btn-outline" onclick="openBookingsModal()">
+      My Bookings (<span id="bookingCount">0</span>)
+    </button>
+  </header>
+
+  <section class="hero">
+    <h2>Find your next stay</h2>
+    <p>Compare rooms, check real-time availability, and book instantly.</p>
+    <div class="search-bar">
+      <div class="field">
+        <label>Destination</label>
+        <select id="cityFilter">
+          <option value="ALL">All Cities</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Check-in</label>
+        <input type="date" id="checkInInput" />
+      </div>
+      <div class="field">
+        <label>Check-out</label>
+        <input type="date" id="checkOutInput" />
+      </div>
+      <div class="field">
+        <label>Guests</label>
+        <select id="guestsInput">
+          <option value="1">1 Guest</option>
+          <option value="2" selected>2 Guests</option>
+          <option value="3">3 Guests</option>
+          <option value="4">4 Guests</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="renderHotels()">Search</button>
+    </div>
+  </section>
+
+  <main>
+    <div class="results-toolbar">
+      <h3 class="section-title" id="resultsHeading">Available Stays</h3>
+      <div class="filter-controls">
+        <label>
+          Star Rating:
+          <select id="starFilter" onchange="renderHotels()">
+            <option value="0">All Stars</option>
+            <option value="3">3+ Stars</option>
+            <option value="4">4+ Stars</option>
+            <option value="5">5 Stars Only</option>
+          </select>
+        </label>
+        <label>
+          Sort By:
+          <select id="sortSelect" onchange="renderHotels()">
+            <option value="recommended">Recommended</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="stars-desc">Rating: High to Low</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="hotel-grid" id="hotelGrid"></div>
+  </main>
+
+  <!-- Booking Confirmation Modal -->
+  <div class="modal-backdrop" id="bookModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Complete Your Booking</h3>
+        <button class="close-btn" onclick="closeModal('bookModal')">&times;</button>
+      </div>
+      <div class="summary-box" id="bookingSummary"></div>
+      <form onsubmit="confirmBooking(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="guestName" required placeholder="e.g. Jane Doe" />
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="guestEmail" required placeholder="jane@example.com" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%">Confirm Reservation</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Bookings Modal -->
+  <div class="modal-backdrop" id="myBookingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Your Reservations</h3>
+        <button class="close-btn" onclick="closeModal('myBookingsModal')">&times;</button>
+      </div>
+      <div id="bookingsList"></div>
+    </div>
+  </div>
+
+  <!-- Load data first, then application logic -->
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
