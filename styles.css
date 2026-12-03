@@ -1,0 +1,191 @@
+:root {
+  --primary: #1e40af;
+  --primary-hover: #1d4ed8;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --success: #15803d;
+  --danger: #b91c1c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+/* Header */
+header {
+  background: var(--primary);
+  color: white;
+  padding: 1rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+header h1 { font-size: 1.4rem; letter-spacing: -0.5px; }
+.btn-outline {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.6);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+/* Hero & Search Bar */
+.hero {
+  background: linear-gradient(rgba(15, 23, 42, 0.65), rgba(15, 23, 42, 0.65)),
+              url('https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1600&q=80') center/cover;
+  color: white;
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+}
+.hero h2 { font-size: 2rem; margin-bottom: 0.5rem; }
+.hero p { color: #cbd5e1; margin-bottom: 1.5rem; }
+
+.search-bar {
+  max-width: 960px;
+  margin: 0 auto;
+  background: var(--card);
+  color: var(--text);
+  padding: 1rem;
+  border-radius: 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  text-align: left;
+}
+.field label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 0.25rem; }
+.field select, .field input {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 0.65rem 1.2rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  align-self: end;
+  height: 40px;
+}
+.btn-primary:hover { background: var(--primary-hover); }
+
+/* Main Content & Results Toolbar */
+main { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+.results-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+.section-title { font-size: 1.25rem; }
+.filter-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.filter-controls label { font-size: 0.85rem; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; }
+.filter-controls select {
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card);
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+/* Hotel Cards */
+.hotel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 1.5rem;
+}
+.hotel-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.hotel-img { width: 100%; height: 200px; object-fit: cover; }
+.hotel-body { padding: 1.25rem; flex: 1; display: flex; flex-direction: column; }
+.hotel-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem; }
+.badge { background: #eff6ff; color: var(--primary); font-size: 0.75rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 999px; }
+.stars { color: #f59e0b; font-size: 0.95rem; letter-spacing: 1px; }
+.hotel-body h3 { font-size: 1.2rem; margin-bottom: 0.4rem; }
+.hotel-desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+
+/* Room List & Amenity Tags */
+.room-list { margin-top: auto; border-top: 1px solid var(--border); padding-top: 0.75rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.room-item {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  background: #f8fafc;
+  padding: 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.room-thumb { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; flex-shrink: 0; }
+.room-info { flex: 1; font-size: 0.85rem; }
+.room-info strong { display: block; font-size: 0.95rem; }
+.amenity-tags { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.4rem; }
+.amenity-tag {
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+.room-price { text-align: right; flex-shrink: 0; }
+.room-price span { display: block; font-weight: 700; color: var(--primary); }
+.btn-sm { padding: 0.35rem 0.75rem; font-size: 0.8rem; height: auto; margin-top: 0.3rem; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6);
+  display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--card);
+  border-radius: 12px;
+  max-width: 480px;
+  width: 100%;
+  padding: 1.5rem;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); }
+.form-group { margin-bottom: 0.9rem; }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.25rem; }
+.form-group input { width: 100%; padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; }
+.summary-box { background: #f1f5f9; padding: 0.9rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; }
+
+/* Bookings List */
+.booking-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.9rem;
+  margin-bottom: 0.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.btn-danger { background: #fee2e2; color: var(--danger); border: none; padding: 0.4rem 0.75rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+.empty-state { text-align: center; padding: 2rem; color: var(--muted); grid-column: 1 / -1; }
